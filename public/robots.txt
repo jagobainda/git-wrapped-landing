@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: replace with your production domain
+Sitemap: https://git-wrapped.jagoba.dev/sitemap-index.xml
