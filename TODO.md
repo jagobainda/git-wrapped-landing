@@ -6,10 +6,6 @@ Pending setup tasks for this fresh template. Delete each line once done.
 
 - [ ] `public/apple-touch-icon.png` (180×180 PNG version of `public/favicon.svg`) and its `<link rel="apple-touch-icon">` in `BaseLayout`.
 
-## Configuration
-
-- [ ] Fill in `README.md`.
-
 ## Client scripts (when you need them)
 
 There is **no `src/scripts/main.ts` catch-all**. Create a domain module per need

@@ -1,34 +1,33 @@
-# git-wrapped-landing
+# git-wrapped — website
 
-Astro project scaffolded from the `init-astro-project` template.
+The landing page of git-wrapped, a Claude Code plugin that turns your local Git repos into a GitHub-style Wrapped of
+your coding year.
+
+**Website:** [git-wrapped.jagoba.dev](https://git-wrapped.jagoba.dev) · **Plugin:**
+[jagobainda/git-wrapped](https://github.com/jagobainda/git-wrapped)
+
+<p>
+    <img src="docs/screenshots/desktop.png" alt="git-wrapped landing page on a 1440×900 desktop" width="73%" />
+    <img src="docs/screenshots/mobile.png" alt="git-wrapped landing page on a 390×844 phone" width="24%" />
+</p>
 
 ## Stack
 
-Astro (static + per-route SSR) · Tailwind CSS · TypeScript strict · astro-icon · animejs ·
-Content Collections + Zod · `@astrojs/node` (standalone) · `@astrojs/sitemap` · Prettier ·
-GitHub Actions CI (build / format / audit) · Dependabot.
+Astro, Tailwind CSS, animejs and Playwright. The page follows Swiss Design — one screen, one grid, one accent — with
+Apple-style motion: interruptible springs that respect reduced motion.
 
-## Local development
+## Development
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321
-npm run format    # Prettier (CI runs format:check)
-npm run build     # static build + on-demand routes
+npm run dev
+npm run build
+npx playwright install chromium  # once
+npm run test:e2e                 # runs against the build
 ```
 
-## Conventions
+In production the Node build runs under PM2 with `ecosystem.config.cjs`, which the server's deploy script fills in.
 
-All project conventions live in the project-scoped skill:
+---
 
-```
-/astro-implement
-```
-
-Use it whenever you add or modify a page, component, content collection, script or any other
-piece of this codebase so the result stays consistent with the established style.
-
-## Setup checklist
-
-See `TODO.md` for the remaining setup tasks (assets, production URL, page-level copy schema,
-home / 404 page implementation, SEO helpers, ...).
+Want your own Wrapped? Install the plugin from [jagobainda/git-wrapped](https://github.com/jagobainda/git-wrapped).
