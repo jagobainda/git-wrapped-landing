@@ -1,0 +1,111 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ArrowLink from "../ui/ArrowLink.astro";
+import Brand from "../sections/Brand.astro";
+
+interface Props {
+    page: CollectionEntry<"pages">["data"];
+    name: string;
+}
+
+const { page, name } = Astro.props;
+---
+
+<div class="page">
+    <header>
+        <Brand name={name} />
+    </header>
+
+    <main class="main">
+        <p class="code" aria-hidden="true">
+            <span data-enter-mask class="mask">
+                <span data-enter="line" class="line">
+                    404
+                </span>
+            </span>
+        </p>
+        <div class="body">
+            <h1 data-enter="fade" class="heading">
+                {page.heading}
+            </h1>
+            <p data-enter="fade" class="lead">
+                {page.lead}
+            </p>
+            {page.cta && (
+                <p data-enter="fade">
+                    <ArrowLink href={page.cta.href} label={page.cta.label} />
+                </p>
+            )}
+        </div>
+    </main>
+</div>
+
+<script>
+    import { playEntrance } from "../../scripts/animations";
+
+    playEntrance();
+</script>
+
+<style>
+    .page {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100dvh;
+        padding: var(--margin);
+    }
+
+    .main {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--gutter);
+        align-content: end;
+        row-gap: 24px;
+    }
+
+    .code {
+        grid-column: 1 / -1;
+        font-size: min(42vw, 46dvh);
+        font-weight: 600;
+        line-height: 0.8;
+        letter-spacing: var(--tracking-display);
+    }
+
+    .mask {
+        display: block;
+        overflow: clip;
+        padding-bottom: 0.08em;
+        margin-bottom: -0.08em;
+    }
+
+    .line {
+        display: inline-block;
+        margin-left: -0.06em;
+    }
+
+    .body {
+        grid-column: 1 / -1;
+        display: grid;
+        gap: 12px;
+        justify-items: start;
+    }
+
+    .heading {
+        font-size: clamp(36px, min(7vw, 9dvh), 88px);
+        font-weight: 600;
+        line-height: 0.95;
+        letter-spacing: var(--tracking-heading);
+    }
+
+    .lead {
+        font-size: var(--text-lead);
+        line-height: var(--text-lead--line-height);
+        letter-spacing: var(--tracking-body);
+        max-width: 28em;
+    }
+
+    @media (min-width: 768px) {
+        .body {
+            grid-column: 5 / -1;
+        }
+    }
+</style>

@@ -1,17 +1,19 @@
 ---
-// Static by default under `output: "static"`.
-// To make this route server-rendered on demand instead, add: export const prerender = false;
-
 import BaseLayout from "../layouts/BaseLayout.astro";
+import IndexPage from "../components/pages/IndexPage.astro";
 import { getEntry } from "astro:content";
+import { Seo } from "../lib/seo";
 
 const page = await getEntry("pages", "index");
 if (!page) throw new Error("Missing pages/index entry — create src/content/pages/index.json");
+const home = await getEntry("landing", "home");
+if (!home) throw new Error("Missing landing/home entry — create src/content/landing/home.json");
 ---
 
-<BaseLayout title={page.data.title} description={page.data.description}>
-    <main>
-        <h1>{page.data.heading ?? page.data.title}</h1>
-        <!-- TODO: build the home page -->
-    </main>
+<BaseLayout
+    title={page.data.title}
+    description={page.data.description}
+    jsonLd={Seo.softwareSchema(home.data.name, page.data.description)}
+>
+    <IndexPage content={home.data} />
 </BaseLayout>

@@ -1,11 +1,97 @@
+import { animate, cubicBezier, spring, utils, type AnimationParams, type JSAnimation } from "animejs";
+
+// Critically damped (ζ = 1), ω = 30 rad/s: settles without bounce.
+const SPRING = spring({ stiffness: 900, damping: 60, mass: 1 });
+// "blend" adds each retarget on top of the motion in flight, so an interruption keeps position and velocity.
+const RETARGET: AnimationParams = { ease: SPRING, composition: "blend" };
+const FADE: AnimationParams = { duration: 200, ease: cubicBezier(0.2, 0, 0, 1) };
+const STAGGER = 60;
+
+type Props = Record<string, number | string>;
+
+const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
+const lifetime = new AbortController();
+const running = new Set<JSAnimation>();
+const indicatorTargets = new WeakMap<HTMLElement, Props>();
+
+reducedQuery.addEventListener(
+    "change",
+    () => {
+        if (!reducedQuery.matches) return;
+        running.forEach(animation => animation.cancelled || animation.complete());
+        running.clear();
+    },
+    { signal: lifetime.signal },
+);
+addEventListener("pagehide", event => event.persisted || lifetime.abort());
+
 export function prefersReducedMotion(): boolean {
-    return matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return reducedQuery.matches;
 }
 
-export function playEntrance(_root: ParentNode = document): void {}
+function to(el: HTMLElement, props: Props, params: AnimationParams = { ease: SPRING }): JSAnimation | undefined {
+    if (prefersReducedMotion()) {
+        utils.remove(el);
+        utils.set(el, props);
+        return;
+    }
+    const animation = animate(el, { ...props, ...params, onComplete: () => running.delete(animation) });
+    running.add(animation);
+    return animation;
+}
 
-export function bindPress(_el: HTMLElement): void {}
+export function playEntrance(root: ParentNode = document): void {
+    const html = document.documentElement;
+    if (html.dataset.entered) return;
+    const animated = html.dataset.motion === "on" && !prefersReducedMotion();
+    const finished = [...root.querySelectorAll<HTMLElement>("[data-enter]")].map((el, index) => {
+        const isLine = el.dataset.enter === "line";
+        if (animated) utils.set(el, isLine ? { opacity: 1, y: "100%" } : { opacity: 0, y: 12 });
+        return to(el, { opacity: 1, y: isLine ? "0%" : 0 }, { ease: SPRING, delay: index * STAGGER });
+    });
+    Promise.all(finished).then(() => (html.dataset.entered = "true"));
+}
 
-export function moveIndicator(_indicator: HTMLElement, _target: HTMLElement): void {}
+export function bindPress(el: HTMLElement): void {
+    const options = { signal: lifetime.signal };
+    const press = () => prefersReducedMotion() || to(el, { scale: 0.96 }, RETARGET);
+    const release = () => to(el, { scale: 1 }, RETARGET);
+    el.addEventListener("pointerdown", press, options);
+    el.addEventListener(
+        "keydown",
+        event => {
+            if (!event.repeat && (event.key === " " || event.key === "Enter")) press();
+        },
+        options,
+    );
+    ["pointerup", "pointercancel", "pointerleave", "keyup", "focusout"].forEach(type =>
+        el.addEventListener(type, release, options),
+    );
+}
 
-export function swapState(_container: HTMLElement, _state: string): void {}
+export function moveIndicator(indicator: HTMLElement, target: HTMLElement): void {
+    const width = indicator.offsetWidth;
+    if (!width) return;
+    // Relative units keep the resting position valid when the control resizes.
+    const props = {
+        x: `${((target.offsetLeft - indicator.offsetLeft) / width) * 100}%`,
+        scaleX: target.offsetWidth / width,
+    };
+    const previous = indicatorTargets.get(indicator);
+    indicatorTargets.set(indicator, props);
+    if (!previous) utils.set(indicator, props);
+    else if (previous.x !== props.x || previous.scaleX !== props.scaleX) to(indicator, props, RETARGET);
+}
+
+export function swapState(container: HTMLElement, state: string): void {
+    if (container.dataset.state === state) return;
+    container.dataset.state = state;
+    container.querySelectorAll<HTMLElement>("[data-state-icon]").forEach(icon => {
+        if (icon.dataset.stateIcon !== state) {
+            to(icon, { opacity: 0 }, FADE);
+            return;
+        }
+        if (Number(utils.get(icon, "opacity")) === 0) utils.set(icon, { scale: 0.6 });
+        to(icon, { opacity: 1, scale: 1 });
+    });
+}

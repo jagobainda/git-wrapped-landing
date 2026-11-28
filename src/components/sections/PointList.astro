@@ -1,0 +1,72 @@
+---
+import SectionLabel from "../ui/SectionLabel.astro";
+
+interface Props {
+    id: string;
+    index: string;
+    label: string;
+    items: { text: string; detail: string }[];
+    class?: string;
+}
+
+const { id, index, label, items, class: className } = Astro.props;
+---
+
+<section aria-labelledby={id} class:list={["points", className]}>
+    <SectionLabel id={id} index={index} label={label} />
+    <ul data-enter="fade" class="list">
+        {items.map(item => (
+            <li class="item">
+                <span class="text">{item.text}</span> <span class="detail text-mute">{item.detail}</span>
+            </li>
+        ))}
+    </ul>
+</section>
+
+<style>
+    .list {
+        padding-top: 4px;
+        font-size: var(--copy-size, 14px);
+        line-height: 1.3;
+        letter-spacing: var(--tracking-body);
+    }
+
+    .item {
+        display: inline;
+    }
+
+    .item:not(:last-child)::after {
+        content: " / " / "";
+        color: var(--color-mute);
+    }
+
+    .detail {
+        display: none;
+    }
+
+    @media (min-width: 768px) {
+        .list {
+            display: grid;
+            grid-template-columns: repeat(var(--points-cols, 1), minmax(0, 1fr));
+            column-gap: var(--gutter);
+            padding-top: 0;
+        }
+
+        .item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-block: 5px;
+            border-bottom: 1px solid var(--color-rule);
+        }
+
+        .item:not(:last-child)::after {
+            content: none;
+        }
+
+        .detail {
+            display: var(--points-detail, none);
+            font-size: 13px;
+        }
+    }
+</style>

@@ -1,0 +1,203 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import ArrowLink from "../ui/ArrowLink.astro";
+import SectionLabel from "../ui/SectionLabel.astro";
+import ThemeSwitch from "../ui/ThemeSwitch.astro";
+
+interface Props {
+    showcase: CollectionEntry<"landing">["data"]["showcase"];
+    class?: string;
+}
+
+const { showcase, class: className } = Astro.props;
+const themes = ["dark", "light"] as const;
+const options = themes.map(value => ({ value, label: showcase.themes[value] }));
+const isLeadShot = (format: string, theme: string) => format === "horizontal" && theme === "dark";
+const sizes = {
+    vertical: "(min-width: 1024px) 11vw, 15vw",
+    horizontal: "(min-width: 1024px) 31vw, 50vw",
+    square: "(min-width: 1024px) 20vw, 26vw",
+};
+---
+
+<section aria-labelledby="showcase-label" class:list={["showcase", className]}>
+    <SectionLabel id="showcase-label" index="04" label={showcase.label} />
+    <div class="switch">
+        <ThemeSwitch label={showcase.themeLabel} options={options} target="shots" value="dark" />
+    </div>
+    <div id="shots" data-shots-theme="dark" data-enter="fade" class="shots">
+        {showcase.cards.map(card => (
+            <figure class:list={["shot", `shot--${card.format}`]}>
+                <div class="stack">
+                    {themes.map(theme => (
+                        <div data-shot-theme={theme}>
+                            <Picture
+                                src={card[theme].src}
+                                alt={card[theme].alt}
+                                formats={["avif", "webp"]}
+                                widths={[360, 540, 720, 1080]}
+                                sizes={sizes[card.format]}
+                                loading={isLeadShot(card.format, theme) ? "eager" : "lazy"}
+                                fetchpriority={isLeadShot(card.format, theme) ? "high" : "auto"}
+                                class="block h-auto w-full"
+                            />
+                        </div>
+                    ))}
+                </div>
+                <figcaption class="caption text-meta">
+                    <span class="font-semibold">{card.label}</span>{" "}
+                    <span class="text-mute tabular-nums">{card.size}</span>
+                </figcaption>
+            </figure>
+        ))}
+    </div>
+    <div class="report">
+        <ArrowLink href={showcase.report.href} label={showcase.report.label} />
+    </div>
+</section>
+
+<style>
+    .showcase {
+        --caption: 20px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content;
+        grid-template-areas:
+            "label label"
+            "shots switch"
+            "shots report";
+        grid-template-rows: auto auto 1fr;
+        column-gap: var(--gutter);
+        row-gap: 6px;
+    }
+
+    .showcase > :global(h2) {
+        grid-area: label;
+    }
+
+    .switch {
+        grid-area: switch;
+    }
+
+    .shots {
+        grid-area: shots;
+    }
+
+    .report {
+        grid-area: report;
+        align-self: end;
+    }
+
+    .shot--vertical,
+    .shot--square {
+        display: none;
+    }
+
+    .stack {
+        display: grid;
+    }
+
+    .stack > * {
+        grid-area: 1 / 1;
+        transition:
+            opacity var(--duration-fast) var(--ease-swiss),
+            visibility 0s linear;
+    }
+
+    #shots[data-shots-theme="dark"] [data-shot-theme="light"],
+    #shots[data-shots-theme="light"] [data-shot-theme="dark"] {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity var(--duration-fast) var(--ease-swiss),
+            visibility 0s linear var(--duration-fast);
+    }
+
+    .caption {
+        display: flex;
+        gap: 8px;
+        height: var(--caption);
+        padding-top: 4px;
+        white-space: nowrap;
+    }
+
+    @media (min-width: 768px) {
+        .showcase {
+            --caption: 40px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas:
+                "label label"
+                "shots shots"
+                "report report";
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            row-gap: 12px;
+            min-height: 0;
+        }
+
+        .switch {
+            grid-area: label;
+            grid-column: 2;
+            margin-top: 10px;
+        }
+
+        .caption {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .shots {
+            --gap: var(--gutter);
+            --h: min(100cqh - var(--caption), (100cqw - 2 * var(--gap)) / 3.4675);
+            container-type: size;
+            display: flex;
+            align-items: start;
+            gap: var(--gap);
+            min-height: 0;
+        }
+
+        .shot--vertical,
+        .shot--square {
+            display: block;
+        }
+
+        .shot--vertical {
+            width: calc(var(--h) * 0.5625);
+        }
+
+        .shot--horizontal {
+            width: calc(var(--h) * 1.9048);
+        }
+
+        .shot--square {
+            width: var(--h);
+        }
+    }
+
+    /* Desktop column: story and square share the top row, the link preview spans below. */
+    @media (min-width: 1024px) and (orientation: landscape) {
+        .shots {
+            --w: min(100cqw, (100cqh - 2 * var(--caption) - 0.36 * var(--gap)) / 1.165);
+            display: grid;
+            grid-template-areas:
+                "vertical square"
+                "horizontal horizontal";
+            align-content: start;
+            justify-content: start;
+        }
+
+        .shot--vertical {
+            grid-area: vertical;
+            width: calc((var(--w) - var(--gap)) * 0.36);
+        }
+
+        .shot--square {
+            grid-area: square;
+            width: calc((var(--w) - var(--gap)) * 0.64);
+        }
+
+        .shot--horizontal {
+            grid-area: horizontal;
+            width: var(--w);
+        }
+    }
+</style>

@@ -1,11 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import NotFoundPage from "../components/pages/NotFoundPage.astro";
 import { getEntry } from "astro:content";
 
 const page = await getEntry("pages", "404");
 if (!page) throw new Error("Missing pages/404 entry — create src/content/pages/404.json");
+const home = await getEntry("landing", "home");
+if (!home) throw new Error("Missing landing/home entry — create src/content/landing/home.json");
 ---
 
-<BaseLayout title={page.data.title} description={page.data.description} noindex={page.data.noindex ?? true}>
-    <main><!-- TODO: implement the 404 page --></main>
+<BaseLayout title={page.data.title} description={page.data.description} noindex={page.data.noindex}>
+    <NotFoundPage page={page.data} name={home.data.name} />
 </BaseLayout>

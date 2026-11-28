@@ -11,15 +11,78 @@ interface Props {
 const { command, copyLabel, copiedAnnouncement, copyFailedAnnouncement } = Astro.props;
 ---
 
-<div data-copy data-command={command} data-copied={copiedAnnouncement} data-failed={copyFailedAnnouncement}>
-    <code>{command}</code>
-    <button type="button" data-copy-button aria-label={`${copyLabel}: ${command}`}>
-        <span data-state-icon="copy">
-            <Icon name="copy" />
+<div
+    data-copy
+    data-command={command}
+    data-copied={copiedAnnouncement}
+    data-failed={copyFailedAnnouncement}
+    class="flex min-h-11 w-full items-center gap-3"
+>
+    <code class="min-w-0 flex-1 font-mono text-[14px] leading-snug">
+        {command.split(" ").map((word, i) => (
+            <Fragment>
+                {i > 0 && " "}
+                <span class="whitespace-nowrap">{word}</span>
+            </Fragment>
+        ))}
+    </code>
+    <button
+        type="button"
+        data-copy-button
+        aria-label={`${copyLabel}: ${command}`}
+        class="grid size-11 shrink-0 cursor-pointer place-items-center bg-ink text-paper focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+    >
+        <span data-state-icon="copy" class="col-start-1 row-start-1 grid place-items-center">
+            <Icon name="copy" class="size-5" />
         </span>
-        <span data-state-icon="done" hidden>
-            <Icon name="check" />
+        <span data-state-icon="done" class="col-start-1 row-start-1 grid place-items-center opacity-0">
+            <Icon name="check" class="size-5" />
         </span>
     </button>
     <span data-copy-status role="status" class="sr-only"></span>
 </div>
+
+<script>
+    import { bindPress, swapState } from "../../scripts/animations";
+
+    const RESET_DELAY = 1600;
+    const controller = new AbortController();
+    addEventListener("pagehide", event => event.persisted || controller.abort());
+
+    document.querySelectorAll<HTMLElement>("[data-copy]").forEach(root => {
+        const code = root.querySelector("code")!;
+        const button = root.querySelector<HTMLButtonElement>("[data-copy-button]")!;
+        const status = root.querySelector<HTMLElement>("[data-copy-status]")!;
+        let resetTimer = 0;
+        let announceTimer = 0;
+
+        // Clearing first makes screen readers repeat the same message on repeated clicks.
+        const announce = (message: string) => {
+            status.textContent = "";
+            clearTimeout(announceTimer);
+            announceTimer = window.setTimeout(() => (status.textContent = message), 100);
+        };
+
+        bindPress(button);
+        button.addEventListener(
+            "click",
+            async () => {
+                try {
+                    await navigator.clipboard.writeText(root.dataset.command!);
+                    announce(root.dataset.copied!);
+                    swapState(button, "done");
+                    clearTimeout(resetTimer);
+                    resetTimer = window.setTimeout(() => swapState(button, "copy"), RESET_DELAY);
+                } catch {
+                    announce(root.dataset.failed!);
+                    getSelection()?.selectAllChildren(code);
+                }
+            },
+            { signal: controller.signal },
+        );
+        controller.signal.addEventListener("abort", () => {
+            clearTimeout(resetTimer);
+            clearTimeout(announceTimer);
+        });
+    });
+</script>

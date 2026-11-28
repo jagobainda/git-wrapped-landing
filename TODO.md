@@ -12,12 +12,6 @@ Pending setup tasks for this fresh template. Delete each line once done.
 - [x] Update the `Sitemap:` line in `public/robots.txt` with the production domain.
 - [ ] Fill in `README.md`.
 
-## Code
-
-- [ ] Implement the home page (`src/pages/index.astro` reads from the `pages` collection — build its
-      component under `src/components/pages/IndexPage.astro`).
-- [ ] Implement the 404 page (same pattern as the home page, with `noindex: true`).
-
 ## Client scripts (when you need them)
 
 There is **no `src/scripts/main.ts` catch-all**. Create a domain module per need

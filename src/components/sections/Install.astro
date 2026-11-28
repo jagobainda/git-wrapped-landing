@@ -1,0 +1,69 @@
+---
+import type { CollectionEntry } from "astro:content";
+import CopyCommand from "../ui/CopyCommand.astro";
+import SectionLabel from "../ui/SectionLabel.astro";
+
+interface Props {
+    install: CollectionEntry<"landing">["data"]["install"];
+    class?: string;
+}
+
+const { install, class: className } = Astro.props;
+---
+
+<section aria-labelledby="install-label" class:list={["install", className]}>
+    <div data-enter="fade" class="install-block bg-accent text-ink">
+        <SectionLabel id="install-label" index="01" label={install.label} />
+        <div class="install-commands">
+            {install.commands.map(command => (
+                <CopyCommand
+                    command={command}
+                    copyLabel={install.copyLabel}
+                    copiedAnnouncement={install.copiedAnnouncement}
+                    copyFailedAnnouncement={install.copyFailedAnnouncement}
+                />
+            ))}
+        </div>
+        <p class="copy">
+            {install.usageIntro} <span class="font-semibold">“{install.usagePrompt}”</span>
+        </p>
+    </div>
+    <p class="copy requirements text-mute">{install.requirements}</p>
+</section>
+
+<style>
+    .install-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-inline: calc(-1 * var(--margin));
+        padding: 12px var(--margin);
+    }
+
+    .install-commands {
+        display: grid;
+        gap: 4px;
+    }
+
+    .copy {
+        font-size: var(--copy-size, 14px);
+        line-height: 1.3;
+        letter-spacing: var(--tracking-body);
+    }
+
+    .requirements {
+        margin-top: 8px;
+    }
+
+    @media (min-width: 768px) {
+        .install-block {
+            gap: 12px;
+            margin-inline: 0;
+            padding: 14px 16px 16px;
+        }
+
+        .requirements {
+            margin-top: 12px;
+        }
+    }
+</style>

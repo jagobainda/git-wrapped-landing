@@ -1,0 +1,283 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ArrowLink from "../ui/ArrowLink.astro";
+import Brand from "../sections/Brand.astro";
+import Install from "../sections/Install.astro";
+import PointList from "../sections/PointList.astro";
+import Showcase from "../sections/Showcase.astro";
+
+interface Props {
+    content: CollectionEntry<"landing">["data"];
+}
+
+const { content } = Astro.props;
+---
+
+<div class="page">
+    <header>
+        <Brand name={content.name} />
+    </header>
+
+    <main class="main">
+        <h1 class="headline">
+            {content.headline.map((line, i) => (
+                <>
+                    {i > 0 && " "}
+                    <span data-enter-mask class="mask">
+                        <span data-enter="line" class="line">
+                            {line}
+                        </span>
+                    </span>
+                </>
+            ))}
+        </h1>
+        <p data-enter="fade" class="lead">
+            {content.subtitle}
+        </p>
+        <Install install={content.install} class="area-install" />
+        <PointList
+            id="outputs-label"
+            index="02"
+            label={content.outputs.label}
+            items={content.outputs.items}
+            class="area-outputs"
+        />
+        <PointList
+            id="features-label"
+            index="03"
+            label={content.features.label}
+            items={content.features.items}
+            class="area-features"
+        />
+        <Showcase showcase={content.showcase} class="area-showcase" />
+    </main>
+
+    <footer class="colophon">
+        <p data-enter="fade" class="edition">
+            <span class="year tabular-nums">
+                {content.edition} <span class="font-normal">//</span>
+            </span>{" "}
+            <span class="tagline">{content.tagline}</span>
+        </p>
+        <nav data-enter="fade" class="links">
+            <ul class="flex flex-wrap gap-x-6 gap-y-1">
+                {content.links.map(link => (
+                    <li>
+                        <ArrowLink href={link.href} label={link.label} />
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    </footer>
+</div>
+
+<script>
+    import { playEntrance } from "../../scripts/animations";
+
+    playEntrance();
+</script>
+
+<style>
+    .page {
+        --display: clamp(32px, 9.4vw, 52px);
+        --copy-size: 14px;
+        position: relative;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        row-gap: 6px;
+        height: 100dvh;
+        padding: var(--margin);
+    }
+
+    .main {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px;
+        min-height: 0;
+    }
+
+    .headline {
+        font-size: var(--display);
+        font-weight: 600;
+        line-height: 0.9;
+        letter-spacing: var(--tracking-display);
+    }
+
+    .mask {
+        display: inline-block;
+        overflow: clip;
+        padding-bottom: 0.12em;
+        margin-bottom: -0.12em;
+        vertical-align: top;
+    }
+
+    .line {
+        display: inline-block;
+    }
+
+    .lead {
+        font-size: var(--copy-size);
+        line-height: 1.3;
+        letter-spacing: var(--tracking-body);
+        max-width: 34em;
+    }
+
+    .colophon {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+    }
+
+    .edition {
+        position: absolute;
+        top: var(--margin);
+        right: var(--margin);
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    .year {
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: var(--tracking-heading);
+    }
+
+    .tagline {
+        font-size: var(--text-meta);
+        line-height: 1.35;
+    }
+
+    @media (max-width: 767px) and (min-height: 800px) {
+        .page {
+            --display: min(11vw, 52px);
+        }
+
+        .mask {
+            display: block;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .page {
+            --display: min(9.2vw, 7.5dvh);
+            --copy-size: var(--text-body);
+            row-gap: 16px;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            grid-template-rows: auto auto auto minmax(0, 1fr);
+            grid-template-areas:
+                "h h h h h h h l l l l l"
+                "i i i i i i i i o o o o"
+                "f f f f f f f f f f f f"
+                "s s s s s s s s s s s s";
+            gap: 16px var(--gutter);
+        }
+
+        .headline {
+            grid-area: h;
+        }
+
+        .mask {
+            display: block;
+        }
+
+        .lead {
+            grid-area: l;
+            align-self: end;
+            font-size: var(--text-lead);
+            line-height: var(--text-lead--line-height);
+        }
+
+        .main > :global(.area-install) {
+            grid-area: i;
+        }
+
+        .main > :global(.area-outputs) {
+            grid-area: o;
+        }
+
+        .main > :global(.area-features) {
+            --points-cols: 2;
+            grid-area: f;
+        }
+
+        .main > :global(.area-showcase) {
+            grid-area: s;
+            min-height: 0;
+        }
+
+        .edition {
+            position: static;
+            align-items: end;
+            gap: 20px;
+        }
+
+        .year {
+            font-size: 36px;
+        }
+
+        .links {
+            position: absolute;
+            top: var(--margin);
+            right: var(--margin);
+        }
+    }
+
+    /* Desktop: staggered display headline on the left eight columns, the cards on the right four. */
+    @media (min-width: 1024px) and (orientation: landscape) {
+        .page {
+            --span4: calc((100vw - 2 * var(--margin) - 11 * var(--gutter)) / 3 + 3 * var(--gutter));
+            /* Each line fits four columns; 560px is the height taken by install, features, header and footer. */
+            --display: min(var(--span4) / 3.9, (100dvh - 560px) / 1.8);
+        }
+
+        .main {
+            grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+            grid-template-areas:
+                "h h h h h h h h s s s s"
+                "i i i i l l l l s s s s"
+                "i i i i o o o o s s s s"
+                "i i i i . . . . s s s s"
+                "f f f f f f f f s s s s";
+            row-gap: 16px;
+        }
+
+        .mask:nth-child(2) {
+            margin-left: calc((100% + var(--gutter)) / 8 * 2);
+        }
+
+        .mask:nth-child(3) {
+            margin-left: calc((100% + var(--gutter)) / 8 * 4);
+        }
+
+        .lead {
+            align-self: start;
+        }
+
+        .main > :global(.area-install) {
+            margin-top: calc(-0.9 * var(--display) - 16px);
+        }
+
+        .main > :global(.area-features) {
+            --points-cols: 4;
+        }
+    }
+
+    @media (min-width: 1024px) and (orientation: landscape) and (min-height: 860px) {
+        .main > :global(.area-features) {
+            --points-detail: block;
+        }
+    }
+
+    @media (min-width: 1024px) and (orientation: landscape) and (min-height: 1000px) {
+        .main > :global(.area-outputs) {
+            --points-detail: block;
+        }
+    }
+</style>

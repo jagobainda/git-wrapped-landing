@@ -11,13 +11,51 @@ interface Props {
 const { label, options, target, value } = Astro.props;
 ---
 
-<fieldset data-theme-switch data-target={target}>
+<fieldset data-theme-switch data-target={target} class="h-9 w-[150px] border border-ink">
     <legend class="sr-only">{label}</legend>
-    <span data-theme-indicator aria-hidden="true"></span>
-    {options.map(option => (
-        <label>
-            <input type="radio" name={`${target}-theme`} value={option.value} checked={option.value === value} />
-            <span>{option.label}</span>
-        </label>
-    ))}
+    <div class="relative grid h-full grid-cols-2">
+        <span data-theme-indicator aria-hidden="true" class="absolute inset-y-0 left-0 w-1/2 origin-left bg-ink"></span>
+        {options.map(option => (
+            <label class="relative grid cursor-pointer place-items-center text-[13px] leading-none font-semibold text-ink transition-colors duration-(--duration-fast) ease-swiss select-none has-checked:text-paper has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink">
+                <input
+                    type="radio"
+                    name={`${target}-theme`}
+                    value={option.value}
+                    checked={option.value === value}
+                    class="sr-only"
+                />
+                <span>{option.label}</span>
+            </label>
+        ))}
+    </div>
 </fieldset>
+
+<script>
+    import { bindPress, moveIndicator } from "../../scripts/animations";
+
+    const controller = new AbortController();
+    addEventListener("pagehide", event => event.persisted || controller.abort());
+
+    document.querySelectorAll<HTMLElement>("[data-theme-switch]").forEach(root => {
+        const indicator = root.querySelector<HTMLElement>("[data-theme-indicator]")!;
+        const checkedLabel = () => root.querySelector<HTMLInputElement>("input:checked")!.closest("label")!;
+
+        root.querySelectorAll("label").forEach(bindPress);
+        moveIndicator(indicator, checkedLabel());
+
+        root.addEventListener(
+            "change",
+            event => {
+                const input = event.target as HTMLInputElement;
+                const shots = document.getElementById(root.dataset.target!);
+                if (shots) shots.dataset.shotsTheme = input.value;
+                moveIndicator(indicator, checkedLabel());
+            },
+            { signal: controller.signal },
+        );
+
+        const observer = new ResizeObserver(() => moveIndicator(indicator, checkedLabel()));
+        observer.observe(root);
+        controller.signal.addEventListener("abort", () => observer.disconnect());
+    });
+</script>
