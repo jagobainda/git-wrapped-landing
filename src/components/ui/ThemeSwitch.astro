@@ -1,0 +1,23 @@
+---
+type Theme = "dark" | "light";
+
+interface Props {
+    label: string;
+    options: { value: Theme; label: string }[];
+    target: string;
+    value: Theme;
+}
+
+const { label, options, target, value } = Astro.props;
+---
+
+<fieldset data-theme-switch data-target={target}>
+    <legend class="sr-only">{label}</legend>
+    <span data-theme-indicator aria-hidden="true"></span>
+    {options.map(option => (
+        <label>
+            <input type="radio" name={`${target}-theme`} value={option.value} checked={option.value === value} />
+            <span>{option.label}</span>
+        </label>
+    ))}
+</fieldset>

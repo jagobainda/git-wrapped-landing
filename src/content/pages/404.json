@@ -1,5 +1,8 @@
 {
-    "title": "404",
-    "description": "Page not found",
+    "title": "Page not found — git-wrapped",
+    "description": "This page is not part of your year in code.",
+    "heading": "Not found.",
+    "lead": "This page is not part of your year in code.",
+    "cta": { "label": "Back to git-wrapped", "href": "/" },
     "noindex": true
 }

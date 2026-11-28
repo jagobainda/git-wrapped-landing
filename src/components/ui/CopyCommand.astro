@@ -1,0 +1,25 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+    command: string;
+    copyLabel: string;
+    copiedAnnouncement: string;
+    copyFailedAnnouncement: string;
+}
+
+const { command, copyLabel, copiedAnnouncement, copyFailedAnnouncement } = Astro.props;
+---
+
+<div data-copy data-command={command} data-copied={copiedAnnouncement} data-failed={copyFailedAnnouncement}>
+    <code>{command}</code>
+    <button type="button" data-copy-button aria-label={`${copyLabel}: ${command}`}>
+        <span data-state-icon="copy">
+            <Icon name="copy" />
+        </span>
+        <span data-state-icon="done" hidden>
+            <Icon name="check" />
+        </span>
+    </button>
+    <span data-copy-status role="status" class="sr-only"></span>
+</div>

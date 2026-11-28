@@ -1,6 +1,5 @@
 ---
-// Base layout: shared <head> (SEO, Open Graph, JSON-LD) and <body> shell.
-// TODO: add your global chrome here (nav, theme toggle, footer...) as the project grows.
+import { Font } from "astro:assets";
 
 interface Props {
     title: string;
@@ -11,14 +10,7 @@ interface Props {
     jsonLd?: object | object[];
 }
 
-const {
-    title,
-    description,
-    ogImage = "/imgs/favicon/og-image.png",
-    ogType = "website",
-    noindex = false,
-    jsonLd,
-} = Astro.props;
+const { title, description, ogImage = "/imgs/og-image.png", ogType = "website", noindex = false, jsonLd } = Astro.props;
 
 const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
@@ -31,10 +23,12 @@ const ogImageURL = new URL(ogImage, Astro.site);
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <!-- TODO: create the favicon/og-image assets listed in TODO.md -->
-        <link rel="icon" href="/imgs/favicon/favicon.ico" sizes="any" />
-        <link rel="icon" href="/imgs/favicon/favicon.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/imgs/favicon/favicon.png" />
+        <script is:inline>
+            if (matchMedia("(prefers-reduced-motion: no-preference)").matches)
+                document.documentElement.dataset.motion = "on";
+        </script>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <Font cssVariable="--font-inter-tight" preload />
         <title>{title}</title>
         <meta name="description" content={description} />
 
@@ -45,6 +39,8 @@ const ogImageURL = new URL(ogImage, Astro.site);
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonicalURL} />
         <meta property="og:image" content={ogImageURL} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content={title} />
 
         <meta name="twitter:card" content="summary_large_image" />
@@ -59,17 +55,16 @@ const ogImageURL = new URL(ogImage, Astro.site);
         <slot name="head" />
     </head>
 
-    <body class="bg-(--bg-primary) text-(--text-color) transition-colors duration-300">
+    <body class="bg-(--bg-primary) font-sans text-(--text-color) antialiased">
         <slot />
-        <!--
-            No global bootstrap script. Each component owns its client logic:
-            inline <script> for self-contained behaviour, or a per-domain
-            module under src/scripts/ (animations.ts, forms.ts, ...) imported
-            directly from the component that needs it. See /astro-implement.
-        -->
     </body>
 </html>
 
 <style is:global>
     @import "../styles/global.css";
+
+    /* Hidden only when JS will animate it in; without JS or with reduced motion it stays visible. */
+    html[data-motion="on"] [data-enter] {
+        opacity: 0;
+    }
 </style>

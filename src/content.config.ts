@@ -1,24 +1,63 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
-// Content Collections (Astro 5+): typed, Zod-validated content.
-//
-// Canonical pattern: per-route page-level copy (title, description, heading,
-// noindex) lives in the `pages` collection, NOT in the route's frontmatter.
-// One JSON per route at src/content/pages/<route>.json, schema-validated by
-// Zod; the page reads it with getEntry("pages", "<route>") and passes the
-// fields straight to BaseLayout. This is the i18n swap point: when locales
-// land, only the loader / schema change — pages stay untouched.
+const link = z.object({ label: z.string(), href: z.string() });
+const point = z.object({ text: z.string(), detail: z.string() });
 
 const pages = defineCollection({
     loader: glob({ pattern: "**/*.json", base: "./src/content/pages" }),
     schema: z.object({
-        // TODO: add the fields every page should carry. Common starters:
-        // title: z.string(),
-        // description: z.string(),
-        // heading: z.string().optional(),
-        // noindex: z.boolean().optional().default(false),
+        title: z.string(),
+        description: z.string(),
+        heading: z.string().optional(),
+        lead: z.string().optional(),
+        cta: link.optional(),
+        noindex: z.boolean().default(false),
     }),
 });
 
-export const collections = { pages };
+const landing = defineCollection({
+    loader: glob({ pattern: "**/*.json", base: "./src/content/landing" }),
+    schema: ({ image }) => {
+        const shot = z.object({ src: image(), alt: z.string() });
+        return z.object({
+            name: z.string(),
+            edition: z.string(),
+            tagline: z.string(),
+            headline: z.array(z.string()).min(1),
+            subtitle: z.string(),
+            install: z.object({
+                label: z.string(),
+                commands: z.array(z.string()).length(2),
+                usageIntro: z.string(),
+                usagePrompt: z.string(),
+                requirements: z.string(),
+                copyLabel: z.string(),
+                copiedAnnouncement: z.string(),
+                copyFailedAnnouncement: z.string(),
+            }),
+            outputs: z.object({ label: z.string(), items: z.array(point).min(1) }),
+            features: z.object({ label: z.string(), items: z.array(point).min(1) }),
+            showcase: z.object({
+                label: z.string(),
+                themeLabel: z.string(),
+                themes: z.object({ dark: z.string(), light: z.string() }),
+                cards: z
+                    .array(
+                        z.object({
+                            format: z.enum(["vertical", "horizontal", "square"]),
+                            label: z.string(),
+                            size: z.string(),
+                            dark: shot,
+                            light: shot,
+                        }),
+                    )
+                    .length(3),
+                report: link,
+            }),
+            links: z.array(link).min(1),
+        });
+    },
+});
+
+export const collections = { pages, landing };

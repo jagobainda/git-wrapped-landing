@@ -1,0 +1,101 @@
+{
+    "name": "git-wrapped",
+    "edition": "2026",
+    "tagline": "A Claude Code plugin",
+    "headline": ["Your year", "in code,", "wrapped."],
+    "subtitle": "A GitHub-style Wrapped of your coding year, built from your local Git repos by Claude Code.",
+    "install": {
+        "label": "Install",
+        "commands": ["/plugin marketplace add jagobainda/git-wrapped", "/plugin install git-wrapped@jagobainda"],
+        "usageIntro": "Then ask Claude:",
+        "usagePrompt": "make my git wrapped for 2026",
+        "requirements": "Needs Claude Code, Git, Python 3 and Chrome or Edge. Optional: the gh CLI, for your GitHub contributions.",
+        "copyLabel": "Copy command",
+        "copiedAnnouncement": "Command copied to clipboard",
+        "copyFailedAnnouncement": "Could not copy. Select the command and copy it manually."
+    },
+    "outputs": {
+        "label": "What you get",
+        "items": [
+            {
+                "text": "Social cards",
+                "detail": "Story 1080×1920, link preview 1200×630 and square 1080×1080, in dark and light."
+            },
+            { "text": "HTML report", "detail": "One self-contained file with every chart and story." },
+            { "text": "Markdown summary", "detail": "Ready for your GitHub profile README." }
+        ]
+    },
+    "features": {
+        "label": "What it does",
+        "items": [
+            {
+                "text": "Reads your local Git repos",
+                "detail": "Every disk or just the folders you pick; GitHub can add commits from repos you never cloned."
+            },
+            { "text": "Read-only Git", "detail": "Every command is checked against an allow-list." },
+            { "text": "Stays on your machine", "detail": "Private repo names are anonymised by default." },
+            {
+                "text": "Numbers from data, not AI",
+                "detail": "Stories cite validated placeholders; stray digits get flagged."
+            },
+            { "text": "Witty stories", "detail": "Streaks, 2 AM commits, languages, collaborators." },
+            { "text": "Any language", "detail": "With local number and date formats." },
+            { "text": "Year over year", "detail": "Compared with last year's wrapped." },
+            {
+                "text": "GitHub, GitLab, Azure DevOps",
+                "detail": "Optional pull requests and reviews on top of your commits."
+            }
+        ]
+    },
+    "showcase": {
+        "label": "The cards",
+        "themeLabel": "Card theme",
+        "themes": { "dark": "Dark", "light": "Light" },
+        "cards": [
+            {
+                "format": "vertical",
+                "label": "Story",
+                "size": "1080×1920",
+                "dark": {
+                    "src": "../../assets/cards/card-vertical-dark.png",
+                    "alt": "Story card, dark theme: jagobainda's 2026 Wrapped with six headline stats, the contribution calendar, top languages and three stories."
+                },
+                "light": {
+                    "src": "../../assets/cards/card-vertical-light.png",
+                    "alt": "Story card, light theme: jagobainda's 2026 Wrapped with six headline stats, the contribution calendar, top languages and three stories."
+                }
+            },
+            {
+                "format": "horizontal",
+                "label": "Link preview",
+                "size": "1200×630",
+                "dark": {
+                    "src": "../../assets/cards/card-horizontal-dark.png",
+                    "alt": "Link preview card, dark theme: 2026 Wrapped with 1,751 contributions, the contribution calendar and top languages."
+                },
+                "light": {
+                    "src": "../../assets/cards/card-horizontal-light.png",
+                    "alt": "Link preview card, light theme: 2026 Wrapped with 1,751 contributions, the contribution calendar and top languages."
+                }
+            },
+            {
+                "format": "square",
+                "label": "Square",
+                "size": "1080×1080",
+                "dark": {
+                    "src": "../../assets/cards/card-square-dark.png",
+                    "alt": "Square card, dark theme: 2026 Wrapped with headline stats, the contribution calendar and two stories."
+                },
+                "light": {
+                    "src": "../../assets/cards/card-square-light.png",
+                    "alt": "Square card, light theme: 2026 Wrapped with headline stats, the contribution calendar and two stories."
+                }
+            }
+        ],
+        "report": { "label": "See a full sample report", "href": "https://cdn.jagoba.dev/static/report.html" }
+    },
+    "links": [
+        { "label": "GitHub", "href": "https://github.com/jagobainda/git-wrapped" },
+        { "label": "Made by jagobainda", "href": "https://github.com/jagobainda" }
+    ]
+}

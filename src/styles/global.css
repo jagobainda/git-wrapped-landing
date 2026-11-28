@@ -1,21 +1,42 @@
 @import "tailwindcss";
 
-/* Theme tokens. Light is the default; `body.dark` flips them. */
+@theme {
+    --color-paper: #e6e6e3;
+    --color-ink: #111111;
+    --color-grey: #d5d5d1;
+    --color-rule: #bdbdb8;
+    --color-mute: #5e5e5a;
+    --color-accent: #ff3d2e;
+
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+    --text-meta: 0.75rem;
+    --text-meta--line-height: 1.35;
+    --text-body: 0.9375rem;
+    --text-body--line-height: 1.35;
+    --text-lead: 1.125rem;
+    --text-lead--line-height: 1.25;
+
+    --tracking-display: -0.06em;
+    --tracking-heading: -0.05em;
+    --tracking-body: -0.01em;
+
+    --ease-swiss: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+    --font-sans: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
 :root {
-    --bg-primary: #ffffff;
-    --bg-secondary: #f0f0f0;
-    --text-color: #1a1a1a;
-    /* TODO: define your palette */
+    --bg-primary: var(--color-paper);
+    --text-color: var(--color-ink);
+    --margin: clamp(16px, 2.8vw, 40px);
+    --gutter: clamp(12px, 1.4vw, 20px);
+    --duration-fast: 200ms;
+    --stagger: 60ms;
 }
 
-body.dark {
-    --bg-primary: #161616;
-    --bg-secondary: #242424;
-    --text-color: #f5f5f5;
-    /* TODO: define your dark palette */
-}
-
-/* astro-icon renders inline SVGs; keep them aligned with the text baseline. */
 svg[data-icon] {
     display: inline-block;
     vertical-align: -0.125em;
