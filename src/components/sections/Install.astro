@@ -55,6 +55,13 @@ const { install, class: className } = Astro.props;
         margin-top: 8px;
     }
 
+    @media (max-width: 767px) and (max-height: 700px) {
+        .install-block {
+            gap: 4px;
+            padding-block: 8px;
+        }
+    }
+
     @media (min-width: 768px) {
         .install-block {
             gap: 12px;

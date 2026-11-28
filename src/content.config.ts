@@ -56,6 +56,7 @@ const landing = defineCollection({
                     .length(3),
                 report: link,
             }),
+            linksLabel: z.string(),
             links: z.array(link).min(1),
         });
     },

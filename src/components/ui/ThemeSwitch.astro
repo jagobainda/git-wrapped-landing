@@ -38,23 +38,20 @@ const { label, options, target, value } = Astro.props;
 
     document.querySelectorAll<HTMLElement>("[data-theme-switch]").forEach(root => {
         const indicator = root.querySelector<HTMLElement>("[data-theme-indicator]")!;
-        const checkedLabel = () => root.querySelector<HTMLInputElement>("input:checked")!.closest("label")!;
+        const sync = () => {
+            const input = root.querySelector<HTMLInputElement>("input:checked")!;
+            const shots = document.getElementById(root.dataset.target!);
+            if (shots) shots.dataset.shotsTheme = input.value;
+            moveIndicator(indicator, input.closest("label")!);
+        };
 
         root.querySelectorAll("label").forEach(bindPress);
-        moveIndicator(indicator, checkedLabel());
+        sync();
+        root.addEventListener("change", sync, { signal: controller.signal });
+        // Restored form state (back/forward cache, autofill) does not fire "change".
+        addEventListener("pageshow", sync, { signal: controller.signal });
 
-        root.addEventListener(
-            "change",
-            event => {
-                const input = event.target as HTMLInputElement;
-                const shots = document.getElementById(root.dataset.target!);
-                if (shots) shots.dataset.shotsTheme = input.value;
-                moveIndicator(indicator, checkedLabel());
-            },
-            { signal: controller.signal },
-        );
-
-        const observer = new ResizeObserver(() => moveIndicator(indicator, checkedLabel()));
+        const observer = new ResizeObserver(sync);
         observer.observe(root);
         controller.signal.addEventListener("abort", () => observer.disconnect());
     });

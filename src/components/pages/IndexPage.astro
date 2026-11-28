@@ -14,8 +14,17 @@ const { content } = Astro.props;
 ---
 
 <div class="page">
-    <header>
+    <header class="masthead">
         <Brand name={content.name} />
+        <nav data-enter="fade" aria-label={content.linksLabel}>
+            <ul class="links">
+                {content.links.map(link => (
+                    <li>
+                        <ArrowLink href={link.href} label={link.label} />
+                    </li>
+                ))}
+            </ul>
+        </nav>
     </header>
 
     <main class="main">
@@ -52,22 +61,13 @@ const { content } = Astro.props;
         <Showcase showcase={content.showcase} class="area-showcase" />
     </main>
 
-    <footer class="colophon">
+    <footer>
         <p data-enter="fade" class="edition">
             <span class="year tabular-nums">
                 {content.edition} <span class="font-normal">//</span>
             </span>{" "}
             <span class="tagline">{content.tagline}</span>
         </p>
-        <nav data-enter="fade" class="links">
-            <ul class="flex flex-wrap gap-x-6 gap-y-1">
-                {content.links.map(link => (
-                    <li>
-                        <ArrowLink href={link.href} label={link.label} />
-                    </li>
-                ))}
-            </ul>
-        </nav>
     </footer>
 </div>
 
@@ -84,7 +84,6 @@ const { content } = Astro.props;
         position: relative;
         display: grid;
         grid-template-rows: auto minmax(0, 1fr) auto;
-        row-gap: 6px;
         height: 100dvh;
         padding: var(--margin);
     }
@@ -95,6 +94,7 @@ const { content } = Astro.props;
         justify-content: space-between;
         gap: 6px;
         min-height: 0;
+        margin-top: 6px;
     }
 
     .headline {
@@ -123,23 +123,32 @@ const { content } = Astro.props;
         max-width: 34em;
     }
 
-    .colophon {
+    .masthead {
         display: flex;
-        align-items: end;
+        align-items: start;
         justify-content: space-between;
+        gap: var(--gutter);
+        min-height: 40px;
     }
 
+    .links {
+        display: flex;
+        flex-direction: column;
+        align-items: end;
+    }
+
+    /* Mobile: the colophon sits under the brand, in the header's free corner. */
     .edition {
         position: absolute;
-        top: var(--margin);
-        right: var(--margin);
+        top: calc(var(--margin) + 24px);
+        left: var(--margin);
         display: flex;
         align-items: baseline;
         gap: 8px;
     }
 
     .year {
-        font-size: 20px;
+        font-size: 16px;
         font-weight: 600;
         line-height: 1;
         letter-spacing: var(--tracking-heading);
@@ -148,6 +157,17 @@ const { content } = Astro.props;
     .tagline {
         font-size: var(--text-meta);
         line-height: 1.35;
+    }
+
+    /* Short phones: the headline runs on one line so every section still fits. */
+    @media (max-width: 767px) and (max-height: 700px) {
+        .page {
+            --display: 7.2vw;
+        }
+
+        .main {
+            gap: 4px;
+        }
     }
 
     @media (max-width: 767px) and (min-height: 800px) {
@@ -212,6 +232,19 @@ const { content } = Astro.props;
             min-height: 0;
         }
 
+        .masthead {
+            min-height: 0;
+        }
+
+        .main {
+            margin-top: 0;
+        }
+
+        .links {
+            flex-direction: row;
+            column-gap: 24px;
+        }
+
         .edition {
             position: static;
             align-items: end;
@@ -221,20 +254,14 @@ const { content } = Astro.props;
         .year {
             font-size: 36px;
         }
-
-        .links {
-            position: absolute;
-            top: var(--margin);
-            right: var(--margin);
-        }
     }
 
     /* Desktop: staggered display headline on the left eight columns, the cards on the right four. */
-    @media (min-width: 1024px) and (orientation: landscape) {
+    @media (min-width: 768px) and (orientation: landscape) {
         .page {
             --span4: calc((100vw - 2 * var(--margin) - 11 * var(--gutter)) / 3 + 3 * var(--gutter));
             /* Each line fits four columns; 560px is the height taken by install, features, header and footer. */
-            --display: min(var(--span4) / 3.9, (100dvh - 560px) / 1.8);
+            --display: max(32px, min(var(--span4) / 3.9, (100dvh - 560px) / 1.8));
         }
 
         .main {
@@ -248,12 +275,16 @@ const { content } = Astro.props;
             row-gap: 16px;
         }
 
+        .mask {
+            margin-left: calc((100% + var(--gutter)) / var(--headline-cols, 8) * var(--offset, 0));
+        }
+
         .mask:nth-child(2) {
-            margin-left: calc((100% + var(--gutter)) / 8 * 2);
+            --offset: 2;
         }
 
         .mask:nth-child(3) {
-            margin-left: calc((100% + var(--gutter)) / 8 * 4);
+            --offset: var(--offset-last, 4);
         }
 
         .lead {
@@ -269,13 +300,36 @@ const { content } = Astro.props;
         }
     }
 
-    @media (min-width: 1024px) and (orientation: landscape) and (min-height: 860px) {
+    /* Narrow landscape: wider install column, cards narrowed to three columns. */
+    @media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) {
+        .main {
+            grid-template-areas:
+                "h h h h h h h h h s s s"
+                "i i i i i l l l l s s s"
+                "i i i i i o o o o s s s"
+                "i i i i i . . . . s s s"
+                "f f f f f f f f f s s s";
+        }
+
+        .headline {
+            --headline-cols: 9;
+            --offset-last: 5;
+        }
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) and (max-height: 680px) {
+        .year {
+            font-size: 28px;
+        }
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) and (min-height: 880px) {
         .main > :global(.area-features) {
             --points-detail: block;
         }
     }
 
-    @media (min-width: 1024px) and (orientation: landscape) and (min-height: 1000px) {
+    @media (min-width: 768px) and (orientation: landscape) and (min-height: 1000px) {
         .main > :global(.area-outputs) {
             --points-detail: block;
         }

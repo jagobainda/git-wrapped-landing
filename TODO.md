@@ -8,8 +8,6 @@ Pending setup tasks for this fresh template. Delete each line once done.
 
 ## Configuration
 
-- [x] Set the real production URL in `astro.config.mjs` (`site`) and in `src/lib/seo.ts` (`SITE_URL`).
-- [x] Update the `Sitemap:` line in `public/robots.txt` with the production domain.
 - [ ] Fill in `README.md`.
 
 ## Client scripts (when you need them)

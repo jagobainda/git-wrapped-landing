@@ -18,7 +18,7 @@ const { command, copyLabel, copiedAnnouncement, copyFailedAnnouncement } = Astro
     data-failed={copyFailedAnnouncement}
     class="flex min-h-11 w-full items-center gap-3"
 >
-    <code class="min-w-0 flex-1 font-mono text-[14px] leading-snug">
+    <code class="min-w-0 flex-1 font-mono text-sm leading-snug">
         {command.split(" ").map((word, i) => (
             <Fragment>
                 {i > 0 && " "}
@@ -32,10 +32,14 @@ const { command, copyLabel, copiedAnnouncement, copyFailedAnnouncement } = Astro
         aria-label={`${copyLabel}: ${command}`}
         class="grid size-11 shrink-0 cursor-pointer place-items-center bg-ink text-paper focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
     >
-        <span data-state-icon="copy" class="col-start-1 row-start-1 grid place-items-center">
+        <span data-state-icon="copy" aria-hidden="true" class="col-start-1 row-start-1 grid place-items-center">
             <Icon name="copy" class="size-5" />
         </span>
-        <span data-state-icon="done" class="col-start-1 row-start-1 grid place-items-center opacity-0">
+        <span
+            data-state-icon="done"
+            aria-hidden="true"
+            class="col-start-1 row-start-1 grid place-items-center opacity-0"
+        >
             <Icon name="check" class="size-5" />
         </span>
     </button>

@@ -9,7 +9,7 @@ interface Props {
 const { name, class: className } = Astro.props;
 ---
 
-<p class:list={["flex items-center gap-2 text-[14px] leading-none font-semibold tracking-body", className]}>
+<p class:list={["flex items-center gap-2 text-sm leading-none font-semibold tracking-body", className]}>
     <Icon name="mark" class="size-[22px] shrink-0" aria-hidden="true" />
     {name}
 </p>

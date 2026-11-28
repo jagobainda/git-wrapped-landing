@@ -13,7 +13,7 @@ export class Seo {
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Windows, macOS, Linux",
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-            codeRepository: REPO_URL,
+            sameAs: REPO_URL,
             author: { "@type": "Person", name: "jagobainda", url: AUTHOR_URL },
         };
     }

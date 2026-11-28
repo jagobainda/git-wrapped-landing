@@ -3,7 +3,6 @@
 @theme {
     --color-paper: #e6e6e3;
     --color-ink: #111111;
-    --color-grey: #d5d5d1;
     --color-rule: #bdbdb8;
     --color-mute: #5e5e5a;
     --color-accent: #ff3d2e;
@@ -34,7 +33,6 @@
     --margin: clamp(16px, 2.8vw, 40px);
     --gutter: clamp(12px, 1.4vw, 20px);
     --duration-fast: 200ms;
-    --stagger: 60ms;
 }
 
 svg[data-icon] {

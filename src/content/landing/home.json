@@ -9,7 +9,7 @@
         "commands": ["/plugin marketplace add jagobainda/git-wrapped", "/plugin install git-wrapped@jagobainda"],
         "usageIntro": "Then ask Claude:",
         "usagePrompt": "make my git wrapped for 2026",
-        "requirements": "Needs Claude Code, Git, Python 3 and Chrome or Edge. Optional: the gh CLI, for your GitHub contributions.",
+        "requirements": "Needs Claude Code, Git, Python 3 and Chrome, Edge or Chromium for the PNGs. Optional: the gh, glab or az CLI for your forge activity.",
         "copyLabel": "Copy command",
         "copiedAnnouncement": "Command copied to clipboard",
         "copyFailedAnnouncement": "Could not copy. Select the command and copy it manually."
@@ -33,14 +33,17 @@
                 "detail": "Every disk or just the folders you pick; GitHub can add commits from repos you never cloned."
             },
             { "text": "Read-only Git", "detail": "Every command is checked against an allow-list." },
-            { "text": "Stays on your machine", "detail": "Private repo names are anonymised by default." },
             {
-                "text": "Numbers from data, not AI",
+                "text": "Private repos anonymised",
+                "detail": "Reports are written to your disk; private repo names are hidden by default."
+            },
+            {
+                "text": "Numbers checked against your data",
                 "detail": "Stories cite validated placeholders; stray digits get flagged."
             },
             { "text": "Witty stories", "detail": "Streaks, 2 AM commits, languages, collaborators." },
             { "text": "Any language", "detail": "With local number and date formats." },
-            { "text": "Year over year", "detail": "Compared with last year's wrapped." },
+            { "text": "Year over year", "detail": "Compared with last year's wrapped, when you have one." },
             {
                 "text": "GitHub, GitLab, Azure DevOps",
                 "detail": "Optional pull requests and reviews on top of your commits."
@@ -94,6 +97,7 @@
         ],
         "report": { "label": "See a full sample report", "href": "https://cdn.jagoba.dev/static/report.html" }
     },
+    "linksLabel": "Project links",
     "links": [
         { "label": "GitHub", "href": "https://github.com/jagobainda/git-wrapped" },
         { "label": "Made by jagobainda", "href": "https://github.com/jagobainda" }
