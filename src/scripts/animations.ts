@@ -23,7 +23,7 @@ reducedQuery.addEventListener(
         inFlight.forEach(({ animation, props }, el) => {
             animation.complete();
             utils.remove(el);
-            utils.set(el, props);
+            utils.set(el, { ...props });
         });
         inFlight.clear();
     },
@@ -39,7 +39,7 @@ function to(el: HTMLElement, props: Props, params: AnimationParams = { ease: SPR
     if (prefersReducedMotion()) {
         inFlight.delete(el);
         utils.remove(el);
-        utils.set(el, props);
+        utils.set(el, { ...props });
         return;
     }
     const animation = animate(el, {
@@ -101,7 +101,7 @@ export function moveIndicator(indicator: HTMLElement, target: HTMLElement): void
     };
     const previous = indicatorTargets.get(indicator);
     indicatorTargets.set(indicator, props);
-    if (!previous) utils.set(indicator, props);
+    if (!previous) utils.set(indicator, { ...props });
     else if (previous.x !== props.x || previous.scaleX !== props.scaleX) to(indicator, props, RETARGET);
 }
 

@@ -63,7 +63,7 @@ const { content } = Astro.props;
 
     <footer>
         <p data-enter="fade" class="edition">
-            <span class="year tabular-nums">
+            <span class="year">
                 {content.edition} <span class="font-normal">//</span>
             </span>{" "}
             <span class="tagline">{content.tagline}</span>
@@ -197,6 +197,7 @@ const { content } = Astro.props;
                 "f f f f f f f f f f f f"
                 "s s s s s s s s s s s s";
             gap: 16px var(--gutter);
+            margin-top: 0;
         }
 
         .headline {
@@ -234,10 +235,6 @@ const { content } = Astro.props;
 
         .masthead {
             min-height: 0;
-        }
-
-        .main {
-            margin-top: 0;
         }
 
         .links {

@@ -92,13 +92,17 @@ test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
     test("content is visible immediately", async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/", { waitUntil: "domcontentloaded" });
 
-        const opacities = await page
-            .locator("[data-enter]")
-            .evaluateAll(elements => elements.map(element => getComputedStyle(element).opacity));
-        expect(opacities.length).toBeGreaterThan(0);
-        expect(opacities).toEqual(opacities.map(() => "1"));
+        await expect(page.locator("html")).not.toHaveAttribute("data-motion", "on");
+        const states = await page.locator("[data-enter]").evaluateAll(elements =>
+            elements.map(element => {
+                const { opacity, transform } = getComputedStyle(element);
+                return { opacity, transform: transform === "none" ? "matrix(1, 0, 0, 1, 0, 0)" : transform };
+            }),
+        );
+        expect(states.length).toBeGreaterThan(0);
+        expect(states).toEqual(states.map(() => ({ opacity: "1", transform: "matrix(1, 0, 0, 1, 0, 0)" })));
     });
 });
 
