@@ -42,6 +42,8 @@ const landing = defineCollection({
             showcase: z.object({
                 label: z.string(),
                 themeLabel: z.string(),
+                enlargeLabel: z.string(),
+                closeLabel: z.string(),
                 themes: z.object({ dark: z.string(), light: z.string() }),
                 cards: z
                     .array(
@@ -57,6 +59,7 @@ const landing = defineCollection({
                 report: link,
             }),
             linksLabel: z.string(),
+            newTabLabel: z.string(),
             links: z.array(link).min(1),
         });
     },

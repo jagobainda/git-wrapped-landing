@@ -20,7 +20,7 @@ const { content } = Astro.props;
             <ul class="links">
                 {content.links.map(link => (
                     <li>
-                        <ArrowLink href={link.href} label={link.label} />
+                        <ArrowLink href={link.href} label={link.label} newTabLabel={content.newTabLabel} />
                     </li>
                 ))}
             </ul>
@@ -117,6 +117,8 @@ const { content } = Astro.props;
     }
 
     .lead {
+        /* Clears the descenders the mask lets hang 0.12em below the headline. */
+        margin-top: calc(0.12 * var(--display));
         font-size: var(--copy-size);
         line-height: 1.3;
         letter-spacing: var(--tracking-body);
@@ -257,8 +259,13 @@ const { content } = Astro.props;
     @media (min-width: 768px) and (orientation: landscape) {
         .page {
             --span4: calc((100vw - 2 * var(--margin) - 11 * var(--gutter)) / 3 + 3 * var(--gutter));
-            /* Each line fits four columns; 560px is the height taken by install, features, header and footer. */
-            --display: max(32px, min(var(--span4) / 3.9, (100dvh - 560px) / 1.8));
+            /* Each line fits four columns, and both columns fit the viewport: install sits beside the last line
+               (1.8 lines + 560px), the lead under the whole headline (2.7 lines + its 0.22 offset + --below-lead). */
+            --below-lead: 521px;
+            --display: max(
+                32px,
+                min(var(--span4) / 3.9, (100dvh - 560px) / 1.8, (100dvh - var(--below-lead)) / (2.7 + 0.22))
+            );
         }
 
         .main {
@@ -286,6 +293,8 @@ const { content } = Astro.props;
 
         .lead {
             align-self: start;
+            /* Under the large display, 0.1em more air. */
+            margin-top: calc(0.22 * var(--display));
         }
 
         .main > :global(.area-install) {
@@ -321,12 +330,20 @@ const { content } = Astro.props;
     }
 
     @media (min-width: 768px) and (orientation: landscape) and (min-height: 880px) {
+        .page {
+            --below-lead: 573px;
+        }
+
         .main > :global(.area-features) {
             --points-detail: block;
         }
     }
 
     @media (min-width: 768px) and (orientation: landscape) and (min-height: 1000px) {
+        .page {
+            --below-lead: 627px;
+        }
+
         .main > :global(.area-outputs) {
             --points-detail: block;
         }

@@ -12,7 +12,7 @@ async function openHome(page: Page) {
     await page.evaluate(() => document.fonts.ready);
 }
 
-test("home loads without console errors and with the SEO copy", async ({ page }) => {
+test("home loads without console errors, with the SEO copy and header links in new tabs", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", message => message.type() === "error" && errors.push(message.text()));
     page.on("pageerror", error => errors.push(error.message));
@@ -21,27 +21,56 @@ test("home loads without console errors and with the SEO copy", async ({ page })
 
     await expect(page).toHaveTitle(index.title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", index.description);
+    for (const { label, href } of home.links) {
+        const link = page.getByRole("link", { name: `${label} ${home.newTabLabel}` });
+        await expect(link).toHaveAttribute("href", href);
+        await expect(link).toHaveAttribute("target", "_blank");
+        await expect(link).toHaveAttribute("rel", /noopener/);
+    }
     expect(errors).toEqual([]);
 });
 
-test("fits the viewport without scrolling", async ({ page }) => {
+test("fits the viewport without scrolling and the headline clears the subtitle", async ({ page }) => {
     const viewports = [
-        { name: "desktop", width: 1280, height: 720 },
-        { name: "tablet", width: 768, height: 1024 },
-        { name: "mobile", width: 360, height: 740 },
+        [2560, 1440],
+        [1920, 1080],
+        [1440, 900],
+        [1366, 768],
+        [1280, 720],
+        [1024, 768],
+        [768, 1024],
+        [390, 844],
+        [360, 740],
     ];
-    for (const { name, width, height } of viewports) {
-        await test.step(`${name} ${width}×${height}`, async () => {
+    await openHome(page);
+    for (const [width, height] of viewports) {
+        await test.step(`${width}×${height}`, async () => {
             await page.setViewportSize({ width, height });
-            await openHome(page);
-            const size = await page.evaluate(() => ({
-                scrollWidth: document.documentElement.scrollWidth,
-                scrollHeight: document.documentElement.scrollHeight,
-                innerWidth,
-                innerHeight,
-            }));
-            expect.soft(size.scrollHeight, `${name} scrollHeight`).toBeLessThanOrEqual(size.innerHeight);
-            expect.soft(size.scrollWidth, `${name} scrollWidth`).toBeLessThanOrEqual(size.innerWidth);
+            await page.evaluate(() => new Promise(requestAnimationFrame));
+            const size = await page.evaluate(() => {
+                const h1 = getComputedStyle(document.querySelector("h1")!);
+                const lines = document.querySelectorAll("h1 [data-enter='line']");
+                const last = lines[lines.length - 1];
+                const range = document.createRange();
+                range.selectNodeContents(last);
+                const box = [...range.getClientRects()].at(-1)!;
+                const context = document.createElement("canvas").getContext("2d")!;
+                context.font = `${h1.fontWeight} ${h1.fontSize} ${h1.fontFamily}`;
+                const metrics = context.measureText(last.textContent!.trim());
+                return {
+                    scrollWidth: document.documentElement.scrollWidth,
+                    scrollHeight: document.documentElement.scrollHeight,
+                    innerWidth,
+                    innerHeight,
+                    // Ink bottom: the line box bottom minus the font descent plus the glyphs' real descent.
+                    inkBottom: box.bottom - metrics.fontBoundingBoxDescent + metrics.actualBoundingBoxDescent,
+                    leadTop: document.querySelector(".lead")!.getBoundingClientRect().top,
+                };
+            });
+            expect.soft(size.scrollHeight, "scrollHeight").toBeLessThanOrEqual(size.innerHeight);
+            expect.soft(size.scrollWidth, "scrollWidth").toBeLessThanOrEqual(size.innerWidth);
+            if (width >= 1024 && width > height)
+                expect.soft(size.inkBottom, "headline ink bottom vs subtitle top").toBeLessThan(size.leadTop);
         });
     }
 });
@@ -70,12 +99,14 @@ test("theme switch swaps the cards to light from the keyboard", async ({ page })
     await page.goto("/");
     const shots = page.locator("#shots");
     const [card] = showcase.cards;
-    const dark = page.getByAltText(card.dark.alt, { exact: true });
-    const light = page.getByAltText(card.light.alt, { exact: true });
+    const trigger = page.getByRole("button", { name: `${showcase.enlargeLabel}: ${card.label}` });
+    const dark = trigger.getByAltText(card.dark.alt, { exact: true });
+    const light = trigger.getByAltText(card.light.alt, { exact: true });
 
     await expect(shots).toHaveAttribute("data-shots-theme", "dark");
     await expect(dark).toBeVisible();
     await expect(light).toBeHidden();
+    await expect(trigger).toHaveAccessibleName(`${showcase.enlargeLabel}: ${card.dark.alt}`);
 
     await page.getByRole("radio", { name: showcase.themes.dark }).focus();
     await page.keyboard.press("ArrowRight");
@@ -86,6 +117,46 @@ test("theme switch swaps the cards to light from the keyboard", async ({ page })
     await expect(shots).toHaveAttribute("data-shots-theme", "light");
     await expect(light).toBeVisible();
     await expect(dark).toBeHidden();
+    await expect(trigger).toHaveAccessibleName(`${showcase.enlargeLabel}: ${card.light.alt}`);
+});
+
+test("a card opens larger in a dialog and closes back to its trigger", async ({ page }) => {
+    await openHome(page);
+    const [card] = showcase.cards;
+    const trigger = page.getByRole("button", { name: `${showcase.enlargeLabel}: ${card.label}` });
+    const dialog = page.getByRole("dialog", { name: `${card.label} ${card.size}` });
+    const closeButton = dialog.getByRole("button", { name: showcase.closeLabel });
+
+    await page.getByRole("radio", { name: showcase.themes.light }).check({ force: true });
+    const thumbnail = (await trigger.getByAltText(card.light.alt, { exact: true }).boundingBox())!;
+    await trigger.click();
+
+    const image = dialog.getByAltText(card.light.alt, { exact: true });
+    await expect(dialog).toBeVisible();
+    await expect(image).toBeVisible();
+    await expect(closeButton).toBeFocused();
+    await expect.poll(async () => (await image.boundingBox())!.height).toBeGreaterThan(thumbnail.height);
+
+    await image.click();
+    await expect(dialog).not.toHaveAttribute("data-closing");
+    await expect(dialog).toBeVisible();
+
+    const viewport = page.viewportSize()!;
+    await page.mouse.click(viewport.width - 8, viewport.height - 8);
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeVisible();
+    await closeButton.click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
 });
 
 test.describe("with reduced motion", () => {

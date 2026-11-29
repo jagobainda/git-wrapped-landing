@@ -53,6 +53,8 @@
     "showcase": {
         "label": "The cards",
         "themeLabel": "Card theme",
+        "enlargeLabel": "View larger",
+        "closeLabel": "Close",
         "themes": { "dark": "Dark", "light": "Light" },
         "cards": [
             {
@@ -98,8 +100,9 @@
         "report": { "label": "See a full sample report", "href": "https://cdn.jagoba.dev/static/report.html" }
     },
     "linksLabel": "Project links",
+    "newTabLabel": "(opens in a new tab)",
     "links": [
         { "label": "GitHub", "href": "https://github.com/jagobainda/git-wrapped" },
-        { "label": "Made by jagobainda", "href": "https://github.com/jagobainda" }
+        { "label": "Made by jagobainda", "href": "https://jagoba.dev" }
     ]
 }

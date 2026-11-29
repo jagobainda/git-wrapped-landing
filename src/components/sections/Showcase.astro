@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { Picture } from "astro:assets";
+import { Icon } from "astro-icon/components";
 import ArrowLink from "../ui/ArrowLink.astro";
 import SectionLabel from "../ui/SectionLabel.astro";
 import ThemeSwitch from "../ui/ThemeSwitch.astro";
@@ -27,34 +28,165 @@ const sizes = {
         <ThemeSwitch label={showcase.themeLabel} options={options} target="shots" value="dark" />
     </div>
     <div id="shots" data-shots-theme="dark" data-enter="fade" class="shots">
-        {showcase.cards.map(card => (
-            <figure class:list={["shot", `shot--${card.format}`]}>
-                <div class="stack">
-                    {themes.map(theme => (
-                        <div data-shot-theme={theme}>
-                            <Picture
-                                src={card[theme].src}
-                                alt={card[theme].alt}
-                                formats={["avif", "webp"]}
-                                widths={[360, 540, 720, 1080]}
-                                sizes={sizes[card.format]}
-                                loading={theme === "dark" ? "eager" : "lazy"}
-                                fetchpriority={theme === "dark" && card.format === "horizontal" ? "high" : "auto"}
-                                class="block h-auto w-full"
-                            />
+        {showcase.cards.map(card => {
+            const id = `${card.format}-shot`;
+            const ratio = card.dark.src.width / card.dark.src.height;
+            return (
+                <figure class:list={["shot", `shot--${card.format}`]}>
+                    <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-controls={id}
+                        class="stack w-full cursor-zoom-in focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+                    >
+                        <span class="sr-only">{`${showcase.enlargeLabel}: `}</span>
+                        {themes.map(theme => (
+                            <div data-shot-theme={theme}>
+                                <Picture
+                                    src={card[theme].src}
+                                    alt={card[theme].alt}
+                                    formats={["avif", "webp"]}
+                                    widths={[360, 540, 720, 1080]}
+                                    sizes={sizes[card.format]}
+                                    loading={theme === "dark" ? "eager" : "lazy"}
+                                    fetchpriority={theme === "dark" && card.format === "horizontal" ? "high" : "auto"}
+                                    class="block h-auto w-full"
+                                />
+                            </div>
+                        ))}
+                    </button>
+                    <figcaption class="caption text-meta">
+                        <span class="font-semibold">{card.label}</span> <span class="text-mute">{card.size}</span>
+                    </figcaption>
+                    <dialog id={id} aria-labelledby={`${id}-caption`} class="lightbox">
+                        <div class="bar">
+                            <p id={`${id}-caption`} class="text-meta">
+                                <span class="font-semibold">{card.label}</span>{" "}
+                                <span class="text-mute">{card.size}</span>
+                            </p>
+                            <button
+                                type="button"
+                                data-lightbox-close
+                                aria-label={showcase.closeLabel}
+                                class="grid size-11 cursor-pointer place-items-center bg-ink text-paper focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+                            >
+                                <Icon name="close" aria-hidden="true" class="size-5" />
+                            </button>
                         </div>
-                    ))}
-                </div>
-                <figcaption class="caption text-meta">
-                    <span class="font-semibold">{card.label}</span> <span class="text-mute">{card.size}</span>
-                </figcaption>
-            </figure>
-        ))}
+                        <div data-lightbox-area class="area">
+                            <div data-lightbox-frame class="frame" style={{ "--ratio": ratio }}>
+                                <div class="zoom">
+                                    {themes.map(theme => (
+                                        <div data-shot-theme={theme}>
+                                            <Picture
+                                                src={card[theme].src}
+                                                alt={card[theme].alt}
+                                                formats={["avif", "webp"]}
+                                                widths={[720, 1080, 1600, 2000]}
+                                                sizes={`min(92vw, ${Math.round(86 * ratio)}vh)`}
+                                                loading="lazy"
+                                                class="block size-full"
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </dialog>
+                </figure>
+            );
+        })}
     </div>
     <div class="report">
         <ArrowLink href={showcase.report.href} label={showcase.report.label} />
     </div>
 </section>
+
+<script>
+    import { bindPress, resetZoom, zoomFrom, zoomTo } from "../../scripts/animations";
+
+    const controller = new AbortController();
+    addEventListener("pagehide", event => event.persisted || controller.abort());
+    const options = { signal: controller.signal };
+    const shots = document.getElementById("shots")!;
+
+    shots.querySelectorAll<HTMLButtonElement>("[aria-haspopup='dialog']").forEach(trigger => {
+        const dialog = document.getElementById(trigger.getAttribute("aria-controls")!) as HTMLDialogElement;
+        const closeButton = dialog.querySelector<HTMLButtonElement>("[data-lightbox-close]")!;
+        const area = dialog.querySelector("[data-lightbox-area]")!;
+        const frame = dialog.querySelector<HTMLElement>("[data-lightbox-frame]")!;
+        const zoom = frame.firstElementChild as HTMLElement;
+        const thumbnail = () =>
+            trigger.querySelector<HTMLImageElement>(`[data-shot-theme="${shots.dataset.shotsTheme}"] img`)!;
+        const isClosing = () => "closing" in dialog.dataset;
+        // Each open or close bumps it, so a superseded close never shuts the dialog.
+        let step = 0;
+
+        const open = () => {
+            step++;
+            delete dialog.dataset.closing;
+            if (dialog.open) {
+                const rest = frame.getBoundingClientRect();
+                zoomTo(zoom, rest, rest);
+                return;
+            }
+            const source = thumbnail();
+            // The loaded thumbnail stands in until the large image arrives.
+            zoom.style.backgroundImage = source.currentSrc ? `url("${source.currentSrc}")` : "";
+            dialog.showModal();
+            zoomFrom(zoom, frame.getBoundingClientRect(), source.getBoundingClientRect());
+        };
+        const close = () => {
+            if (isClosing()) return;
+            const current = ++step;
+            dialog.dataset.closing = "";
+            zoomTo(zoom, frame.getBoundingClientRect(), thumbnail().getBoundingClientRect()).then(
+                () => step === current && dialog.close(),
+            );
+        };
+
+        bindPress(trigger);
+        bindPress(closeButton);
+        trigger.addEventListener("click", open, options);
+        // Only the empty background and the close button close; the image itself reopens a closing dialog.
+        dialog.addEventListener(
+            "click",
+            ({ target }) => {
+                if (frame.contains(target as Node)) {
+                    if (isClosing()) open();
+                } else if (target === dialog || target === area || closeButton.contains(target as Node)) close();
+            },
+            options,
+        );
+        dialog.addEventListener(
+            "cancel",
+            event => {
+                event.preventDefault();
+                close();
+            },
+            options,
+        );
+        dialog.addEventListener(
+            "close",
+            () => {
+                // The event is queued, so it can arrive after a quick reopen.
+                if (dialog.open) return;
+                delete dialog.dataset.closing;
+                resetZoom(zoom);
+                zoom.style.backgroundImage = "";
+                // Safari does not focus buttons on click, so there may be nothing to restore.
+                if (!document.activeElement || document.activeElement === document.body)
+                    trigger.focus({ preventScroll: true });
+            },
+            options,
+        );
+
+        // A breakpoint can hide the figure (display: none) while its dialog is open.
+        const observer = new ResizeObserver(() => dialog.open && !trigger.offsetWidth && dialog.close());
+        observer.observe(trigger);
+        controller.signal.addEventListener("abort", () => observer.disconnect());
+    });
+</script>
 
 <style>
     .showcase {
@@ -118,6 +250,89 @@ const sizes = {
         height: var(--caption);
         padding-top: 4px;
         white-space: nowrap;
+    }
+
+    .lightbox {
+        width: 100%;
+        max-width: none;
+        height: 100dvh;
+        max-height: none;
+        margin: 0;
+        padding: var(--margin);
+        background: transparent;
+        color: inherit;
+        cursor: zoom-out;
+    }
+
+    .lightbox[open] {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        row-gap: 12px;
+    }
+
+    .lightbox::backdrop {
+        background: color-mix(in srgb, var(--color-paper) 98%, transparent);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .lightbox::backdrop {
+            background: var(--color-paper);
+        }
+    }
+
+    .lightbox::backdrop,
+    .bar {
+        transition: opacity var(--duration-fast) var(--ease-swiss);
+    }
+
+    /* Fades for as long as the spring takes to land on the thumbnail (~0.32s), when the dialog really closes,
+       so the page never looks free while it is still inert. */
+    .lightbox[data-closing]::backdrop,
+    .lightbox[data-closing] .bar {
+        opacity: 0;
+        transition-duration: 320ms;
+        transition-timing-function: linear;
+    }
+
+    @starting-style {
+        .lightbox[open]::backdrop,
+        .lightbox[open] .bar {
+            opacity: 0;
+        }
+    }
+
+    .bar {
+        cursor: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--gutter);
+    }
+
+    .area {
+        container-type: size;
+    }
+
+    .frame {
+        width: min(100cqw, 100cqh * var(--ratio));
+        aspect-ratio: var(--ratio);
+        cursor: auto;
+    }
+
+    .zoom {
+        height: 100%;
+        background-size: 100% 100%;
+        transform-origin: 0 0;
+    }
+
+    .zoom > * {
+        height: 100%;
+    }
+
+    /* Only the active theme renders, so the other large image is never fetched. */
+    #shots[data-shots-theme="dark"] .zoom > [data-shot-theme="light"],
+    #shots[data-shots-theme="light"] .zoom > [data-shot-theme="dark"] {
+        display: none;
     }
 
     @media (max-width: 767px) and (max-height: 700px) {

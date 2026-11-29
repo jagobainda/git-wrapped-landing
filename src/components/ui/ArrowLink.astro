@@ -4,16 +4,20 @@ import { Icon } from "astro-icon/components";
 interface Props {
     href: string;
     label: string;
+    newTabLabel?: string;
 }
 
-const { href, label } = Astro.props;
+const { href, label, newTabLabel } = Astro.props;
+const newTab = newTabLabel ? { target: "_blank", rel: "noopener noreferrer" } : {};
 ---
 
 <a
     href={href}
+    {...newTab}
     class="arrow-link text-sm leading-snug whitespace-nowrap font-semibold tracking-body text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
 >
     <span class="label">{label}</span>
+    {newTabLabel && <span class="sr-only">{` ${newTabLabel}`}</span>}
     <Icon name="arrow-up-right" class="arrow" aria-hidden="true" />
 </a>
 

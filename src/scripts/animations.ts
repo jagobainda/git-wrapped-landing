@@ -14,6 +14,12 @@ const lifetime = new AbortController();
 // Latest animation and resting values per element, so a switch to reduced motion can snap everything to its end.
 const inFlight = new Map<HTMLElement, { animation: JSAnimation; props: Props }>();
 const indicatorTargets = new WeakMap<HTMLElement, Props>();
+// Cancelled animations never resolve, so pending zoomTo promises are settled explicitly.
+const pendingZoom = new Map<HTMLElement, () => void>();
+
+function settleZoom(el: HTMLElement): void {
+    pendingZoom.get(el)?.();
+}
 
 reducedQuery.addEventListener(
     "change",
@@ -26,6 +32,7 @@ reducedQuery.addEventListener(
             utils.set(el, { ...props });
         });
         inFlight.clear();
+        pendingZoom.forEach(settle => settle());
     },
     { signal: lifetime.signal },
 );
@@ -103,6 +110,51 @@ export function moveIndicator(indicator: HTMLElement, target: HTMLElement): void
     indicatorTargets.set(indicator, props);
     if (!previous) utils.set(indicator, { ...props });
     else if (previous.x !== props.x || previous.scaleX !== props.scaleX) to(indicator, props, RETARGET);
+}
+
+const REST = { x: 0, y: 0, scale: 1 };
+
+// Transform (origin 0 0) that lays an element resting on `base` over `box`; an empty box (hidden element) means rest.
+function overlay(base: DOMRect, box: DOMRect): typeof REST {
+    if (!base.width || !box.width || !box.height) return REST;
+    return { x: box.left - base.left, y: box.top - base.top, scale: box.width / base.width };
+}
+
+export function resetZoom(el: HTMLElement): void {
+    settleZoom(el);
+    inFlight.delete(el);
+    utils.remove(el);
+    utils.set(el, { ...REST });
+}
+
+export function zoomFrom(el: HTMLElement, base: DOMRect, origin: DOMRect): void {
+    resetZoom(el);
+    if (prefersReducedMotion()) return;
+    utils.set(el, { ...overlay(base, origin) });
+    to(el, REST, RETARGET);
+}
+
+// Resolves once the element sits within 1px of `box`, not when the spring's invisible tail settles.
+export function zoomTo(el: HTMLElement, base: DOMRect, box: DOMRect): Promise<void> {
+    const target = overlay(base, box);
+    const arrived = () =>
+        Math.abs(utils.get(el, "x", false) - target.x) < 1 &&
+        Math.abs(utils.get(el, "y", false) - target.y) < 1 &&
+        Math.abs(utils.get(el, "scale", false) - target.scale) * base.width < 1;
+    settleZoom(el);
+    return new Promise(resolve => {
+        let done = false;
+        const settle = () => {
+            if (done) return;
+            done = true;
+            if (pendingZoom.get(el) === settle) pendingZoom.delete(el);
+            resolve();
+        };
+        pendingZoom.set(el, settle);
+        const animation = to(el, target, { ...RETARGET, onUpdate: () => !done && arrived() && settle() });
+        if (animation) animation.then(settle);
+        else settle();
+    });
 }
 
 export function swapState(container: HTMLElement, state: string): void {
