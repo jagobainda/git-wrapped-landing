@@ -18,6 +18,8 @@ Apple-style motion: interruptible springs that respect reduced motion.
 
 ## Development
 
+Use Node.js 26 with npm.
+
 ```bash
 npm install
 npm run dev
